@@ -69,23 +69,23 @@ export default function Home() {
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
           <WindIcon />
           <div>
-            <h1 style={{ margin: 0, fontSize: 18, fontWeight: 600, letterSpacing: "-0.01em", color: "var(--text-primary)" }}>WindWatch</h1>
-            <p style={{ margin: 0, fontSize: 11, fontFamily: "Space Mono, monospace", color: "var(--text-muted)", letterSpacing: "0.06em" }}>UK NATIONAL WIND POWER MONITOR</p>
+            <h1 style={{ margin: 0, fontSize: 22, fontWeight: 700, letterSpacing: "-0.01em", color: "var(--text-primary)" }}>WindWatch</h1>
+            <p style={{ margin: 0, fontSize: 13, fontFamily: "Space Mono, monospace", color: "var(--text-muted)", letterSpacing: "0.06em" }}>UK NATIONAL WIND POWER MONITOR</p>
           </div>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap" }}>
           <LegendItem color="var(--green)" label="Actual" dashed={false} />
           <LegendItem color="var(--blue)" label="Forecast" dashed={true} />
           {lastFetched && (
-            <span style={{ fontSize: 10, fontFamily: "Space Mono, monospace", color: "var(--text-muted)", display: "flex", alignItems: "center", gap: 5 }}>
-              <span className="live-dot" style={{ width: 6, height: 6, borderRadius: "50%", background: "var(--green)", display: "inline-block" }} />
+            <span style={{ fontSize: 12, fontFamily: "Space Mono, monospace", color: "var(--text-muted)", display: "flex", alignItems: "center", gap: 6 }}>
+              <span className="live-dot" style={{ width: 8, height: 8, borderRadius: "50%", background: "var(--green)", display: "inline-block" }} />
               {lastFetched}
             </span>
           )}
         </div>
       </header>
 
-      <main style={{ maxWidth: 1200, margin: "0 auto", padding: "28px 24px", display: "flex", flexDirection: "column", gap: 24 }}>
+      <main style={{ width: "100%", padding: "28px 24px", display: "flex", flexDirection: "column", gap: 24 }}>
         <Controls startTime={startTime} endTime={endTime} horizon={horizon} onStartChange={setStartTime} onEndChange={setEndTime} onHorizonChange={setHorizon} onFetch={fetchData} loading={loading} />
 
         {error && (
@@ -97,13 +97,13 @@ export default function Home() {
         <div style={{ background: "var(--bg-surface)", border: "1px solid var(--border)", borderRadius: 12, padding: "24px 24px 16px" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 20, flexWrap: "wrap", gap: 12 }}>
             <div>
-              <h2 style={{ margin: 0, fontSize: 15, fontWeight: 600, color: "var(--text-primary)" }}>Wind Power Generation</h2>
-              <p style={{ margin: "3px 0 0", fontSize: 12, color: "var(--text-muted)", fontFamily: "Space Mono, monospace" }}>
+              <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: "var(--text-primary)" }}>Wind Power Generation</h2>
+              <p style={{ margin: "4px 0 0", fontSize: 13, color: "var(--text-muted)", fontFamily: "Space Mono, monospace" }}>
                 Actual vs {horizon}h-ahead forecast · MW
               </p>
             </div>
             {chartData.length > 0 && (
-              <div style={{ fontSize: 11, fontFamily: "Space Mono, monospace", color: "var(--text-muted)", textAlign: "right" }}>
+              <div style={{ fontSize: 13, fontFamily: "Space Mono, monospace", color: "var(--text-muted)", textAlign: "right" }}>
                 <div>{chartData.filter((d) => d.actual != null).length} actual pts</div>
                 <div>{chartData.filter((d) => d.forecast != null).length} forecast pts</div>
               </div>
@@ -112,7 +112,7 @@ export default function Home() {
           <ForecastChart data={chartData} loading={loading} />
         </div>
 
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 12 }}>
+        <div className="info-grid" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 12 }}>
           <InfoCard title="DATA SOURCE" body="Elexon BMRS API — FUELHH (actuals) and WINDFOR (forecasts). Data from January 2025." />
           <InfoCard title="HORIZON LOGIC" body={`For each target time T, the latest forecast published ≤ T − ${horizon}h is shown. Horizons 0–48h only.`} />
           <InfoCard title="RESOLUTION" body="Settlement periods of 30 minutes. Forecasts may have variable cadence from the Elexon feed." />
@@ -136,14 +136,14 @@ function WindIcon() {
 function LegendItem({ color, label, dashed }: { color: string; label: string; dashed: boolean }) {
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-      <svg width="24" height="8">
+      <svg width="28" height="8">
         {dashed ? (
-          <line x1="0" y1="4" x2="24" y2="4" stroke={color} strokeWidth="2" strokeDasharray="5 3" />
+          <line x1="0" y1="4" x2="28" y2="4" stroke={color} strokeWidth="2.5" strokeDasharray="6 3" />
         ) : (
-          <line x1="0" y1="4" x2="24" y2="4" stroke={color} strokeWidth="2" />
+          <line x1="0" y1="4" x2="28" y2="4" stroke={color} strokeWidth="2.5" />
         )}
       </svg>
-      <span style={{ fontSize: 12, color: "var(--text-secondary)", fontFamily: "DM Sans, sans-serif" }}>{label}</span>
+      <span style={{ fontSize: 14, color: "var(--text-secondary)", fontFamily: "DM Sans, sans-serif", fontWeight: 500 }}>{label}</span>
     </div>
   );
 }
@@ -151,8 +151,8 @@ function LegendItem({ color, label, dashed }: { color: string; label: string; da
 function InfoCard({ title, body }: { title: string; body: string }) {
   return (
     <div style={{ background: "var(--bg-surface)", border: "1px solid var(--border)", borderRadius: 8, padding: "14px 16px" }}>
-      <p style={{ margin: "0 0 6px", fontSize: 9, fontFamily: "Space Mono, monospace", color: "var(--text-muted)", letterSpacing: "0.12em" }}>{title}</p>
-      <p style={{ margin: 0, fontSize: 12, color: "var(--text-secondary)", lineHeight: 1.6 }}>{body}</p>
+      <p style={{ margin: "0 0 8px", fontSize: 11, fontFamily: "Space Mono, monospace", color: "var(--text-muted)", letterSpacing: "0.12em" }}>{title}</p>
+      <p style={{ margin: 0, fontSize: 14, color: "var(--text-secondary)", lineHeight: 1.6 }}>{body}</p>
     </div>
   );
 }

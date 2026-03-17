@@ -11,7 +11,7 @@ import {
   Legend,
   ReferenceLine,
 } from "recharts";
-import { ChartPoint, computeMAE, computeRMSE } from "@/lib/dataProcessing";
+import { ChartPoint, computeMAE, computeRMSE, computeMedianError, computeP99Error } from "@/lib/dataProcessing";
 import { useMemo } from "react";
 
 interface Props {
@@ -57,8 +57,8 @@ const CustomTooltip = ({ active, payload, label }: any) => {
         background: "var(--bg-elevated)",
         border: "1px solid var(--border-bright)",
         borderRadius: 8,
-        padding: "10px 14px",
-        fontSize: 12,
+        padding: "12px 16px",
+        fontSize: 14,
         fontFamily: "DM Sans, sans-serif",
         boxShadow: "0 8px 24px rgba(0,0,0,0.4)",
       }}
@@ -66,9 +66,11 @@ const CustomTooltip = ({ active, payload, label }: any) => {
       <p
         style={{
           color: "var(--text-secondary)",
-          margin: "0 0 8px 0",
-          fontSize: 11,
+          margin: "0 0 12px 0",
+          fontSize: 13,
           fontFamily: "Space Mono, monospace",
+          borderBottom: "1px solid var(--border)",
+          paddingBottom: 8,
         }}
       >
         {formatTooltipLabel(label)}
@@ -108,7 +110,7 @@ const CustomTooltip = ({ active, payload, label }: any) => {
               paddingTop: 6,
               borderTop: "1px solid var(--border)",
               color: "var(--text-secondary)",
-              fontSize: 11,
+              fontSize: 13,
             }}
           >
             Error:{" "}
@@ -165,6 +167,8 @@ const CustomLegend = ({ payload }: any) => (
 export default function ForecastChart({ data, loading }: Props) {
   const mae = useMemo(() => computeMAE(data), [data]);
   const rmse = useMemo(() => computeRMSE(data), [data]);
+  const medianErr = useMemo(() => computeMedianError(data), [data]);
+  const p99Err = useMemo(() => computeP99Error(data), [data]);
 
   const hasData = data.length > 0;
 
@@ -253,35 +257,26 @@ export default function ForecastChart({ data, loading }: Props) {
           {rmse != null && (
             <StatPill label="RMSE" value={`${(rmse / 1000).toFixed(2)} GW`} color="#ff7043" />
           )}
+          {medianErr != null && (
+            <StatPill label="MEDIAN" value={`${(medianErr / 1000).toFixed(2)} GW`} color="#ab47bc" />
+          )}
+          {p99Err != null && (
+            <StatPill label="P99" value={`${(p99Err / 1000).toFixed(2)} GW`} color="#ef5350" />
+          )}
         </div>
       )}
 
       {/* Chart */}
-      <ResponsiveContainer width="100%" height={420}>
+      <ResponsiveContainer width="100%" height={600}>
         <LineChart
           data={data}
-          margin={{ top: 8, right: 16, left: 0, bottom: 0 }}
+          margin={{ top: 8, right: 16, left: 16, bottom: 0 }}
         >
-          <defs>
-            <filter id="glow-green">
-              <feGaussianBlur stdDeviation="2" result="coloredBlur" />
-              <feMerge>
-                <feMergeNode in="coloredBlur" />
-                <feMergeNode in="SourceGraphic" />
-              </feMerge>
-            </filter>
-            <filter id="glow-blue">
-              <feGaussianBlur stdDeviation="2" result="coloredBlur" />
-              <feMerge>
-                <feMergeNode in="coloredBlur" />
-                <feMergeNode in="SourceGraphic" />
-              </feMerge>
-            </filter>
-          </defs>
           <CartesianGrid
-            strokeDasharray="1 4"
-            stroke="var(--border)"
+            strokeDasharray="3 3"
+            stroke="rgba(255, 255, 255, 0.1)"
             vertical={true}
+            horizontal={true}
           />
           <XAxis
             dataKey="time"
@@ -299,12 +294,13 @@ export default function ForecastChart({ data, loading }: Props) {
             tickFormatter={(v) => `${(v / 1000).toFixed(0)}k`}
             tick={{
               fill: "var(--text-muted)",
-              fontSize: 11,
+              fontSize: 13,
               fontFamily: "Space Mono, monospace",
             }}
             axisLine={false}
             tickLine={false}
-            width={42}
+            width={64}
+            label={{ value: 'Generation (GW)', angle: -90, position: 'insideLeft', fill: 'var(--text-secondary)', fontSize: 13, dx: -24, fontFamily: 'DM Sans, sans-serif', fontWeight: 600, letterSpacing: '0.05em' }}
           />
           <Tooltip content={<CustomTooltip />} />
           <Legend content={<CustomLegend />} />
@@ -312,22 +308,20 @@ export default function ForecastChart({ data, loading }: Props) {
             type="monotone"
             dataKey="actual"
             stroke="var(--green)"
-            strokeWidth={2}
+            strokeWidth={3}
             dot={false}
-            activeDot={{ r: 4, fill: "var(--green)", strokeWidth: 0 }}
+            activeDot={{ r: 5, fill: "var(--green)", strokeWidth: 0 }}
             connectNulls={false}
-            filter="url(#glow-green)"
           />
           <Line
             type="monotone"
             dataKey="forecast"
             stroke="var(--blue)"
-            strokeWidth={1.5}
+            strokeWidth={2.5}
             strokeDasharray="6 3"
             dot={false}
             activeDot={{ r: 4, fill: "var(--blue)", strokeWidth: 0 }}
             connectNulls={false}
-            filter="url(#glow-blue)"
           />
         </LineChart>
       </ResponsiveContainer>
@@ -348,35 +342,21 @@ export default function ForecastChart({ data, loading }: Props) {
   );
 }
 
-function StatPill({
-  label,
-  value,
-  color,
-}: {
-  label: string;
-  value: string;
-  color: string;
-}) {
+function StatPill({ label, value, color }: { label: string; value: string; color: string }) {
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-      <span
-        style={{
-          fontSize: 9,
-          fontFamily: "Space Mono, monospace",
-          color: "var(--text-muted)",
-          letterSpacing: "0.1em",
-        }}
-      >
+    <div style={{
+      background: `linear-gradient(90deg, transparent, ${color}10)`,
+      border: `1px solid ${color}30`,
+      borderRadius: 12,
+      padding: "6px 12px",
+      display: "flex",
+      alignItems: "center",
+      gap: 12,
+    }}>
+      <span style={{ fontSize: 13, fontFamily: "Space Mono, monospace", color: "var(--text-muted)", letterSpacing: "0.05em", fontWeight: 700 }}>
         {label}
       </span>
-      <span
-        style={{
-          fontSize: 14,
-          fontFamily: "Space Mono, monospace",
-          color,
-          fontWeight: 700,
-        }}
-      >
+      <span style={{ fontSize: 16, fontFamily: "Space Mono, monospace", color: "var(--text-primary)", fontWeight: 700 }}>
         {value}
       </span>
     </div>

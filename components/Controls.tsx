@@ -23,6 +23,7 @@ export default function Controls({
 }: Props) {
   return (
     <div
+      className="controls-bar"
       style={{
         background: "var(--bg-surface)",
         border: "1px solid var(--border)",
@@ -41,10 +42,11 @@ export default function Controls({
 
       {/* Arrow */}
       <div
+        className="arrow"
         style={{
           color: "var(--text-muted)",
           paddingBottom: 10,
-          fontSize: 16,
+          fontSize: 20,
           display: "flex",
           alignItems: "center",
         }}
@@ -59,6 +61,7 @@ export default function Controls({
 
       {/* Divider */}
       <div
+        className="divider"
         style={{
           width: 1,
           background: "var(--border)",
@@ -82,10 +85,10 @@ export default function Controls({
           <span
             style={{
               fontFamily: "Space Mono, monospace",
-              fontSize: 16,
+              fontSize: 18,
               fontWeight: 700,
               color: "var(--blue)",
-              minWidth: 52,
+              minWidth: 56,
             }}
           >
             {horizon}h
@@ -102,9 +105,9 @@ export default function Controls({
           color: loading ? "var(--text-muted)" : "#000",
           border: "none",
           borderRadius: 8,
-          padding: "10px 22px",
+          padding: "12px 24px",
           fontFamily: "Space Mono, monospace",
-          fontSize: 12,
+          fontSize: 14,
           fontWeight: 700,
           letterSpacing: "0.08em",
           cursor: loading ? "not-allowed" : "pointer",
@@ -130,7 +133,7 @@ function FieldGroup({
     <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
       <label
         style={{
-          fontSize: 9,
+          fontSize: 11,
           fontFamily: "Space Mono, monospace",
           color: "var(--text-muted)",
           letterSpacing: "0.12em",
@@ -159,10 +162,10 @@ function DateInput({
         background: "var(--bg-elevated)",
         border: "1px solid var(--border-bright)",
         borderRadius: 8,
-        padding: "9px 12px",
+        padding: "10px 14px",
         color: "var(--text-primary)",
         fontFamily: "Space Mono, monospace",
-        fontSize: 13,
+        fontSize: 15,
         outline: "none",
         transition: "border-color 0.2s",
         cursor: "pointer",

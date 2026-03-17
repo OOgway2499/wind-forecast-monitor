@@ -125,3 +125,37 @@ export function computeRMSE(points: ChartPoint[]): number | null {
   );
   return Math.sqrt(sum / pairs.length);
 }
+
+/**
+ * Compute a quantile from sorted absolute errors.
+ * Uses linear interpolation between adjacent ranks.
+ */
+function quantile(sortedValues: number[], q: number): number {
+  if (sortedValues.length === 0) return 0;
+  if (sortedValues.length === 1) return sortedValues[0];
+  const pos = (sortedValues.length - 1) * q;
+  const lower = Math.floor(pos);
+  const upper = Math.ceil(pos);
+  if (lower === upper) return sortedValues[lower];
+  return sortedValues[lower] + (pos - lower) * (sortedValues[upper] - sortedValues[lower]);
+}
+
+/** Compute Median Absolute Error (50th percentile of |actual − forecast|) */
+export function computeMedianError(points: ChartPoint[]): number | null {
+  const errors = points
+    .filter((p) => p.actual != null && p.forecast != null)
+    .map((p) => Math.abs(p.actual! - p.forecast!))
+    .sort((a, b) => a - b);
+  if (errors.length === 0) return null;
+  return quantile(errors, 0.5);
+}
+
+/** Compute P99 Error (99th percentile of |actual − forecast|) */
+export function computeP99Error(points: ChartPoint[]): number | null {
+  const errors = points
+    .filter((p) => p.actual != null && p.forecast != null)
+    .map((p) => Math.abs(p.actual! - p.forecast!))
+    .sort((a, b) => a - b);
+  if (errors.length === 0) return null;
+  return quantile(errors, 0.99);
+}
